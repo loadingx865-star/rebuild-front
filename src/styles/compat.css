@@ -1,0 +1,37 @@
+/**
+ * 跨内核兼容层。
+ *
+ * 现场设备最低内核是 Chrome 70（QQ 浏览器 QB10）。本文件只做「跨内核差异抹平」，
+ * 不参与视觉设计 —— 令牌在 tech-theme.css，表现层在 dashboard-refresh.css，
+ * 本文件在两者之后引入，仅补齐旧内核的默认行为差异。
+ *
+ * 约定：本文件只写 chrome70 可解析的语法 —— 不用 clamp()/min()/max()（Chrome 79）、
+ * :is() 带复杂参数、inset 简写、逻辑属性等；这些在旧内核上会让**整条规则**被丢弃。
+ */
+
+/**
+ * 表单控件必须显式继承字体 —— **`font-family` 不会从父级继承到 button/input 等**。
+ *
+ * 浏览器 UA 样式表对它们单独设了 `font: 400 13.3333px Arial`，而这条规则里的
+ * `font-family` 是**独立指定**的，不参与继承。于是页面用微软雅黑、控件却是 Arial：
+ *
+ *   · 中文在 Arial 下要回落到别的 CJK 字体，度量与微软雅黑不同；
+ *   · 行盒高度也不同（实测同一个 12px 文字：Arial 17px vs 微软雅黑 16px）。
+ *
+ * 后果是「图标 + 文字」的按钮看起来**文字没垂直居中**：`align-items: center`
+ * 居中的是**行盒**，而人眼判断的是**墨迹**，两者会错开。实测偏差：
+ *   · Arial             → 图标比文字墨迹中心**低 1.5px**
+ *   · 微软雅黑（继承）  → **0px**，完全居中
+ *
+ * 这是全站性的：凡是没有单独设 font-family 的 button / input / select / textarea
+ * 都受影响，故在这里统一重置，而不是逐个组件打补丁。
+ *
+ * 用 `font-family: inherit` 而非 `font: inherit`：后者连 font-size / font-weight
+ * 一起继承，会把控件本该自己声明的字号字重也一并改掉，影响面过大。
+ */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}

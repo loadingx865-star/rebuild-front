@@ -1,0 +1,177 @@
+/**
+ * SMT吸嘴使用看板配置
+ *
+ * 刷新等级：A级（5分钟）
+ * 看板编码：paste_head_usage
+ *
+ * @module config/dashboards/paste_head_usage
+ */
+
+import type { DashboardMeta } from '@/types/dashboard'
+
+export const pasteHeadUsageDashboard: DashboardMeta = {
+  dashboardCode: 'paste_head_usage',
+  name: 'SMT吸嘴使用看板',
+  description: '吸嘴状态、在线槽位与贴片头使用明细看板',
+  dataEndpoint: '/v1/dashboards/paste_head_usage/query',
+  refreshLevel: 'A',
+  refreshInterval: 10_000,
+  enabled: true,
+  permissionKey: 'dashboard:view:paste-head-usage',
+  components: [
+    {
+      componentCode: 'top_info',
+      componentType: 'info',
+      metricCode: 'top_info',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 12,
+      height: 1,
+      enabled: true,
+      visible: true,
+      sortOrder: 1,
+      dataSource: 'topInfo',
+      subscriptionKey: 'dashboard:paste_head_usage:component:top_info',
+      title: '顶部信息栏',
+      description: '看板标题、更新时间',
+      chartConfig: {
+        presentation: {
+          visualVersion: 'operations-v2',
+          headerMode: 'legacy-tech',
+          surfaceTone: 'deep-blue',
+        },
+        fields: [
+          { key: 'title', label: '看板标题', value: 'SMT吸嘴使用看板' },
+          { key: 'updateTime', label: '更新时间' },
+        ],
+      },
+    },
+    {
+      componentCode: 'head_status_donut',
+      componentType: 'pie',
+      metricCode: 'head_status_donut',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 2.4,
+      height: 4,
+      enabled: true,
+      visible: true,
+      sortOrder: 2,
+      dataSource: 'headStatus',
+      subscriptionKey: 'dashboard:paste_head_usage:component:head_status_donut',
+      title: '吸嘴状态',
+      description: '显示正常状态、预警状态与超期状态',
+      chartConfig: {
+        presentation: {
+          visualVersion: 'operations-v2',
+          preset: 'status-distribution',
+          palette: 'soft-cyan-blue',
+        },
+        type: 'donut',
+        radius: ['35%', '60%'],
+        center: ['35%', '50%'],
+        label: {
+          show: true,
+          position: 'outside',
+          formatter: '{b}\n{d}%',
+        },
+      },
+    },
+    {
+      componentCode: 'nozzle_specification_summary',
+      componentType: 'table',
+      metricCode: 'nozzle_specification_summary',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 2.4,
+      height: 8,
+      enabled: true,
+      visible: true,
+      sortOrder: 3,
+      dataSource: 'nozzleSpecSummary',
+      subscriptionKey: 'dashboard:paste_head_usage:component:nozzle_specification_summary',
+      title: '吸嘴规格汇总',
+      description: '按吸嘴规格展示在线汇总、正常、预警与超期状态',
+      chartConfig: {
+        presentation: {
+          visualVersion: 'operations-v2',
+          priority: 'repair-first',
+          density: 'compact',
+        },
+        columns: [
+          { key: 'label', label: '状态', width: '33.33%' },
+          { key: 'small', label: '0.4-WRMmm', width: '33.33%' },
+          { key: 'large', label: '1.8-10mm', width: '33.33%' },
+        ],
+      },
+    },
+    {
+      componentCode: 'online_nozzle_status',
+      componentType: 'gridHeatmap',
+      metricCode: 'online_nozzle_status',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 3.6,
+      height: 12,
+      enabled: true,
+      visible: true,
+      sortOrder: 4,
+      dataSource: 'onlineNozzleLines',
+      subscriptionKey: 'dashboard:paste_head_usage:component:online_nozzle_status',
+      title: '在线吸嘴状态',
+      description: '最多显示八条线体，每条保留34个固定吸嘴槽位；超出后自动轮播',
+      chartConfig: {
+        presentation: {
+          visualVersion: 'operations-v2',
+          density: 'slot-board',
+          maxSlots: 34,
+          maxVisibleLines: 8,
+          lineLabelPosition: 'bottom',
+          emptySlot: 'subtle-outline',
+          slotDividerTone: 'subtle',
+          rowOrder: 'slot-descending',
+          statusMapping: {
+            normal: 'success',
+            warning: 'warning',
+            overdue: 'danger',
+          },
+        },
+        xField: 'line',
+        yField: 'slot',
+        valueField: 'status',
+      },
+    },
+    {
+      componentCode: 'head_usage_detail',
+      componentType: 'table',
+      metricCode: 'head_usage_detail',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 3.6,
+      height: 12,
+      enabled: true,
+      visible: true,
+      sortOrder: 5,
+      dataSource: 'headUsageDetail',
+      subscriptionKey: 'dashboard:paste_head_usage:component:head_usage_detail',
+      title: '吸嘴使用明细',
+      description: '包含线体、模组、吸嘴规格（mm）、清洗时间、下次清洗时间与剩余时间（h）',
+      chartConfig: {
+        presentation: {
+          visualVersion: 'operations-v2',
+          ordering: 'cleaning-time-ascending',
+          fillsPanelHeight: true,
+          sampleRowCount: 18,
+        },
+        columns: [
+          { key: 'line', label: '线体', width: '12%' },
+          { key: 'module', label: '模组', width: '9%' },
+          { key: 'nozzleSpec', label: '吸嘴规格（mm）', width: '21%' },
+          { key: 'cleanTime', label: '清洗时间', width: '22%' },
+          { key: 'nextCleanTime', label: '下次清洗时间', width: '22%' },
+          { key: 'remainingHours', label: '剩余时间（h）', width: '14%', highlight: 'warning' },
+        ],
+      },
+    },
+  ],
+}

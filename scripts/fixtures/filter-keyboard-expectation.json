@@ -1,0 +1,230 @@
+{
+  "_doc": "筛选面板控件形态基线。kind 取值：display = 候选型字段走 Combobox 不可输入展示层（div[role=combobox] + 下拉），没有键盘 icon，点它不弹软键盘；keyboard = 默认同样是展示层（空闲态无可编辑 input），但该字段真的需要打字（number / date / searchable），行内多一个 button.scope-keyboard-trigger，点了才切出可编辑输入框并 focus()；native = 原生 select / 多选按钮 / checkbox，本来就不弹软键盘。",
+  "_generatedBy": "由 Portal.vue 的字段配置推导，判据 = filterPanelBehavior.usesNonTypableCandidateDisplay",
+  "dashboards": {
+    "assembly_work_order": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "processSection": "display",
+        "line": "keyboard",
+        "project": "display"
+      }
+    },
+    "board_test_status": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "majorLine": "display",
+        "workshop": "display",
+        "line": "keyboard",
+        "mode": "display",
+        "positionResource": "display",
+        "process": "display"
+      }
+    },
+    "central_control": {
+      "fields": {
+        "base": "display",
+        "accountSet": "display",
+        "workshop": "display"
+      }
+    },
+    "equipment_maintenance": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "line": "keyboard"
+      }
+    },
+    "feeder_maintenance": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "line": "keyboard"
+      }
+    },
+    "hmi_line_dashboard": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "line": "keyboard",
+        "processSection": "display",
+        "model": "keyboard",
+        "repairStyle": "native"
+      }
+    },
+    "key_personnel_attendance": {
+      "fields": {
+        "base": "display",
+        "accountSet": "display",
+        "department": "display",
+        "workshop": "display",
+        "processSection": "display",
+        "date": "keyboard"
+      }
+    },
+    "line_body": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "line": "keyboard",
+        "processSection": "display",
+        "model": "keyboard",
+        "repairStyle": "native"
+      }
+    },
+    "line_body_wip": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "majorLine": "display",
+        "workshop": "display",
+        "line": "keyboard",
+        "processSection": "display",
+        "model": "display",
+        "date": "keyboard",
+        "attendance": "keyboard",
+        "attendanceStandard": "keyboard",
+        "dailyTarget": "keyboard",
+        "hourlyStandardOutput": "keyboard",
+        "a6Variant": "display",
+        "showDeploymentPoint": "display",
+        "showEsd": "display",
+        "showEnvironment": "display",
+        "showTop3": "display"
+      }
+    },
+    "motherboard_repair": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "customerType": "display",
+        "project": "display"
+      }
+    },
+    "packaging_production": {
+      "fields": {
+        "base": "display",
+        "accountSet": "display",
+        "workshop": "display"
+      }
+    },
+    "paste_head_usage": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "dashboardType": "display"
+      }
+    },
+    "production_process_wip": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "processSection": "display",
+        "line": "keyboard"
+      }
+    },
+    "smt_material_deduction": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "lineCode": "keyboard",
+        "track": "display"
+      }
+    },
+    "smt_paste_head_usage": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "dashboardType": "display"
+      }
+    },
+    "smt_production_achievement": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "majorLine": "display",
+        "workshop": "display",
+        "line": "keyboard",
+        "processSection": "display",
+        "model": "display",
+        "date": "keyboard",
+        "attendance": "keyboard",
+        "attendanceStandard": "keyboard",
+        "dailyTarget": "keyboard",
+        "hourlyStandardOutput": "keyboard",
+        "a6Variant": "display",
+        "showDeploymentPoint": "display",
+        "showEsd": "display",
+        "showEnvironment": "display",
+        "showTop3": "display"
+      }
+    },
+    "smt_repair_workorder": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "project": "keyboard",
+        "customer": "keyboard",
+        "workOrder": "keyboard"
+      }
+    },
+    "stencil_status": {
+      "fields": {
+        "base": "display",
+        "accountSet": "display",
+        "workshop": "display",
+        "line": "keyboard",
+        "model": "keyboard",
+        "status": "native"
+      }
+    },
+    "work_order_query": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "processSection": "display",
+        "line": "keyboard",
+        "project": "display",
+        "workOrder": "display",
+        "leader": "display",
+        "partNumber": "display",
+        "minExecutionHours": "keyboard",
+        "maxExecutionHours": "keyboard"
+      }
+    },
+    "zero_defect": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "process": "display",
+        "line": "keyboard",
+        "taktMinutes": "display",
+        "processSectionDisplay": "display"
+      }
+    },
+    "personnel_qualification": {
+      "fields": {
+        "base": "display",
+        "department": "display",
+        "workshop": "display",
+        "process": "display",
+        "line": "keyboard",
+        "taktMinutes": "display",
+        "processSectionDisplay": "display"
+      }
+    }
+  }
+}

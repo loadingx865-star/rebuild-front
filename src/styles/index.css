@@ -1,0 +1,126 @@
+@import '../assets/fonts/commonFont.css';
+@import './tech-theme.css';
+@import './dashboard-refresh.css';
+/* 兼容层放在主题之后引入：它只抹平跨内核差异，顺序保证能覆盖主题的既有声明。 */
+@import './compat.css';
+
+:root {
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #1f2937;
+  background-color: #050c18;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+.dashboard-layout {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0f2a4a 0%, #1f4f7a 100%);
+  color: #ffffff;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.header-title p {
+  margin: 6px 0 0;
+  opacity: 0.85;
+}
+
+.dashboard-nav {
+  display: flex;
+  gap: 12px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  color: #334155;
+  background-color: #dbe5f3;
+}
+
+.nav-link.router-link-active {
+  color: #ffffff;
+  background-color: #145a86;
+}
+
+.dashboard-content {
+  height: 100%;
+  min-height: 0;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.panel,
+.chart-card {
+  padding: 16px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 6px 24px rgba(15, 42, 74, 0.08);
+}
+
+.panel-header h2,
+.chart-card-header h3 {
+  margin: 0;
+}
+
+.panel-header p,
+.chart-card-header p {
+  margin: 6px 0 0;
+  color: #64748b;
+}
+
+.panel-content,
+.chart-card-body {
+  margin-top: 14px;
+}
+
+.chart-card-body {
+  min-height: 260px;
+}
+
+.echarts-host {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+}

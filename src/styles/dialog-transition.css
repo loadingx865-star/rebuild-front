@@ -1,0 +1,36 @@
+/* 遮罩和面板分别过渡，固定定位与内容滚动保持不变。 */
+.app-dialog-enter-active {
+  transition: opacity 240ms ease;
+}
+
+.app-dialog-leave-active {
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.app-dialog-enter-active > [role='dialog'] {
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.app-dialog-leave-active > [role='dialog'] {
+  transition: transform 180ms ease-in;
+}
+
+.app-dialog-enter-from,
+.app-dialog-leave-to {
+  opacity: 0;
+}
+
+.app-dialog-enter-from > [role='dialog'],
+.app-dialog-leave-to > [role='dialog'] {
+  transform: translateY(10px) scale(.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-dialog-enter-active,
+  .app-dialog-leave-active,
+  .app-dialog-enter-active > [role='dialog'],
+  .app-dialog-leave-active > [role='dialog'] {
+    transition-duration: .01ms;
+  }
+}

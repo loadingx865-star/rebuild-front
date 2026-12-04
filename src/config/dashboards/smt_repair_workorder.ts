@@ -1,0 +1,195 @@
+/**
+ * SMT维修工单看板配置
+ *
+ * 刷新等级：A级（5分钟）
+ * 看板编码：smt_repair_workorder
+ *
+ * @module config/dashboards/smt_repair_workorder
+ */
+
+import type { DashboardMeta } from '@/types/dashboard'
+import { chartColors, lineChartPalette } from '@/config/chartColors'
+
+export const smtRepairWorkOrderDashboard: DashboardMeta = {
+  dashboardCode: 'smt_repair_workorder',
+  name: 'SMT维修工单看板',
+  description: 'SMT维修工单实时监控看板',
+  dataEndpoint: '/v1/dashboards/smt_repair_workorder/query',
+  refreshLevel: 'A',
+  refreshInterval: 10_000,
+  enabled: true,
+  permissionKey: 'dashboard:view:smt-repair-workorder',
+  components: [
+    {
+      componentCode: 'top_info',
+      componentType: 'info',
+      metricCode: 'top_info',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 12,
+      height: 1,
+      enabled: false,
+      visible: false,
+      sortOrder: 1,
+      dataSource: 'topInfo',
+      subscriptionKey: 'dashboard:smt_repair_workorder:component:top_info',
+      title: '顶部信息栏',
+      description: '看板标题、更新时间',
+      chartConfig: {
+        presentation: {
+          visualVersion: 'operations-v2',
+          headerMode: 'legacy-tech-header',
+          surfaceTone: 'deep-blue',
+        },
+        fields: [
+          { key: 'title', label: '看板标题', value: 'SMT维修工单看板' },
+          { key: 'updateTime', label: '更新时间' },
+        ],
+      },
+    },
+    {
+      componentCode: 'workshop_info',
+      componentType: 'info',
+      metricCode: 'workshop_info',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 12,
+      height: 1,
+      enabled: true,
+      visible: true,
+      sortOrder: 2,
+      dataSource: 'workshopInfo',
+      subscriptionKey: 'dashboard:smt_repair_workorder:component:workshop_info',
+      title: '车间信息',
+      description: '车间编号、SMT工单数',
+      chartConfig: {
+        presentation: {
+          layout: 'compact-overview-rail',
+          emphasis: 'status-text-only',
+        },
+        fields: [
+          { key: 'workshopCode', label: '车间编号' },
+          { key: 'smtOrderCount', label: 'SMT工单数', highlight: true },
+        ],
+      },
+    },
+    {
+      componentCode: 'daily_trend',
+      componentType: 'line',
+      metricCode: 'daily_trend',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 6,
+      height: 6,
+      enabled: true,
+      visible: true,
+      sortOrder: 3,
+      dataSource: 'dailyTrend',
+      subscriptionKey: 'dashboard:smt_repair_workorder:component:daily_trend',
+      title: '每日SMT维修工单趋势图',
+      description: '',
+      chartConfig: {
+        presentation: {
+          palette: 'deep-semantic',
+          barStyle: 'high-contrast-solid',
+          legendLayout: 'contained',
+        },
+        legend: ['工单数', '超期工单数', '完工数', '关闭率'],
+        colors: {
+          orderCount: lineChartPalette.primary,
+          overdueOrderCount: chartColors.danger,
+          completedOrderCount: chartColors.success,
+          closeRate: chartColors.warning,
+        },
+        dualYAxis: true,
+        grid: {
+          left: 50,
+          right: 50,
+          bottom: 30,
+          top: 40,
+          containLabel: true,
+        },
+      },
+    },
+    {
+      componentCode: 'work_order_detail_top',
+      componentType: 'table',
+      metricCode: 'work_order_detail_top',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 6,
+      height: 6,
+      enabled: true,
+      visible: true,
+      sortOrder: 4,
+      dataSource: 'workOrderDetailTop',
+      subscriptionKey: 'dashboard:smt_repair_workorder:component:work_order_detail_top',
+      title: '工单明细',
+      description: '工单明细列表（上）',
+      chartConfig: {
+        presentation: {
+          layout: 'stock-ranking-and-aging-table',
+          abnormalPriority: 'seven-days-plus',
+        },
+        columns: [
+          { key: 'sn', label: 'SN', width: '20%' },
+          { key: 'inboundDate', label: '入库日期', width: '30%' },
+          { key: 'receiver', label: '收板人', width: '20%' },
+          { key: 'receiveTime', label: '收板时间', width: '30%' },
+        ],
+      },
+    },
+    {
+      componentCode: 'work_order_summary',
+      componentType: 'table',
+      metricCode: 'work_order_summary',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 6,
+      height: 6,
+      enabled: true,
+      visible: true,
+      sortOrder: 5,
+      dataSource: 'workOrderSummary',
+      subscriptionKey: 'dashboard:smt_repair_workorder:component:work_order_summary',
+      title: 'SMT工单',
+      description: '按机型和时间分类的工单统计',
+      chartConfig: {
+        columns: [
+          { key: 'model', label: '机型', width: '8%' },
+          { key: 'orderNo', label: '工单号', width: '32%' },
+          { key: 'totalStock', label: '总库存', width: '10%' },
+          { key: 'time0_12h', label: '0-12H', width: '10%' },
+          { key: 'time12_24h', label: '12-24H', width: '10%' },
+          { key: 'time1_3d', label: '1-3天', width: '10%' },
+          { key: 'time3_7d', label: '3-7天', width: '10%' },
+          { key: 'time7dPlus', label: '7天以上', width: '10%', highlight: 'danger' },
+        ],
+      },
+    },
+    {
+      componentCode: 'work_order_detail_bottom',
+      componentType: 'table',
+      metricCode: 'work_order_detail_bottom',
+      refreshMode: 'SSE',
+      refreshInterval: 10_000,
+      width: 6,
+      height: 6,
+      enabled: true,
+      visible: true,
+      sortOrder: 6,
+      dataSource: 'workOrderDetailBottom',
+      subscriptionKey: 'dashboard:smt_repair_workorder:component:work_order_detail_bottom',
+      title: '工单明细',
+      description: '工单明细列表（下）',
+      chartConfig: {
+        columns: [
+          { key: 'sn', label: 'SN', width: '20%' },
+          { key: 'inboundDate', label: '入库日期', width: '30%' },
+          { key: 'receiver', label: '收板人', width: '20%' },
+          { key: 'receiveTime', label: '收板时间', width: '30%' },
+        ],
+      },
+    },
+  ],
+}

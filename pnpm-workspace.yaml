@@ -1,0 +1,15 @@
+# pnpm 12 的构建脚本审批清单（供应链防护）。
+#
+# pnpm 默认不执行依赖的 install 脚本，未审批的依赖会让 `pnpm install` / `pnpm add`
+# 以 ERR_PNPM_IGNORED_BUILDS 失败（exit 1）。这个文件显式记录决定，避免每次安装
+# 都重复报错 —— 也避免为了让它闭嘴而随手加 --ignore-scripts 把真正的构建步骤一起关掉。
+#
+# core-js 是本次 Chrome 70 兼容改造引入的 devDependency（plugin-legacy 的
+# modernPolyfills 从它取模块）。它的 postinstall 只是一条赞助横幅（打印捐赠信息），
+# 不参与任何产物生成 —— 它的 polyfill 是纯 JS 源码，直接被打包。
+# 因此显式设为 false：不执行，且把这个判断固化下来。
+#
+# 若将来新增需要真正构建的依赖（如 node-gyp / 下载二进制），
+# 必须在此显式改为 true，否则会静默跳过构建步骤。
+allowBuilds:
+  core-js: false

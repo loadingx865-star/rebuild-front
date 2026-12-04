@@ -1,0 +1,9 @@
+﻿Delivery type: source package (no Docker image)
+Offline runtime: /opt/node-current/bin/node server.cjs
+Listen: 0.0.0.0:8080 (browse via http://<bastion-ip>:8080/)
+Source rebuild (optional): pnpm install --frozen-lockfile && pnpm build
+Production API mode: .env.production
+Backend proxy: server.cjs or nginx.conf -> 192.0.2.171:8080
+Interface docs: docs/backend-api/
+Excluded: node_modules, .env.local, .tmp, Docker files, mock-server
+Included build artifact: dist/ (offline deployment; no npm download required)

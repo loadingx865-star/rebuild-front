@@ -1,0 +1,779 @@
+/**
+ * Industrial v2 shared visual layer.
+ *
+ * The root data attribute is deliberately the only opt-in entry point for
+ * migrated business dashboards. It changes presentation only: the fixed
+ * 1652 x 840 canvas, existing class names and data flow stay untouched.
+ */
+
+html [data-ui-version='industrial-v2'] {
+  --refresh-bg: var(--ui-surface-0, #020913);
+  --refresh-surface: rgba(2, 13, 30, 0.96);
+  /* 保持为纯色，以便局部 linear-gradient() 可安全复用；渐变仅在面板背景层显式声明。 */
+  /* --refresh-surface-raised: rgba(5, 31, 63, 0.9); */
+  --refresh-surface-raised: var(--dashboard-card-bg);
+  --refresh-line: var(--ui-card-border, #06679f);
+  --refresh-line-strong: var(--ui-card-border-hover, #087df0);
+  --refresh-divider: var(--ui-divider, rgba(18, 92, 141, 0.6));
+  --refresh-ink: var(--text-primary, #eef7ff);
+  --refresh-copy: var(--text-secondary, #c7d6e4);
+  --refresh-muted: var(--text-muted, #7798b5);
+  --refresh-blue: #087df0;
+  --refresh-cyan: #00d8f3;
+  --refresh-success: #44e271;
+  --refresh-warning: #ffb21a;
+  --refresh-danger: #ff4236;
+  --refresh-radius: var(--ui-panel-radius, 8px);
+  --refresh-control-radius: var(--ui-control-radius, 4px);
+  --refresh-transition: var(--ui-transition, 180ms cubic-bezier(0.22, 1, 0.36, 1));
+
+  width: var(--ui-canvas-width, 1652px);
+  height: var(--ui-canvas-height, 840px);
+  min-width: var(--ui-canvas-width, 1652px);
+  min-height: var(--ui-canvas-height, 840px);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--refresh-ink);
+  background: linear-gradient(145deg, #020913 0%, #030b18 100%) !important;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+}
+
+html [data-ui-version='industrial-v2'] *,
+html [data-ui-version='industrial-v2'] *::before,
+html [data-ui-version='industrial-v2'] *::after {
+  box-sizing: border-box;
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-container,
+html [data-ui-version='industrial-v2'] .tech-dashboard {
+  width: var(--ui-canvas-width, 1652px);
+  height: var(--ui-canvas-height, 840px);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Header: retain the reference line art while keeping the title readable. */
+html [data-ui-version='industrial-v2'] .tech-header-wrapper,
+html [data-ui-version='industrial-v2'] .tech-header,
+html [data-ui-version='industrial-v2'] .dashboard-header {
+  border-bottom: 1px solid var(--refresh-line);
+  background-color: rgba(3, 13, 25, 0.72);
+  box-shadow:
+    inset 0 -1px 0 rgba(124, 225, 255, 0.11),
+    0 5px 16px rgba(0, 116, 201, 0.1);
+}
+
+html [data-ui-version='industrial-v2'] .tech-header-wrapper::after,
+html [data-ui-version='industrial-v2'] .tech-header::after,
+html [data-ui-version='industrial-v2'] .dashboard-header::after {
+  right: 28px;
+  left: 28px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(50, 220, 255, 0.98) 18%,
+    rgba(50, 220, 255, 0.32) 62%,
+    transparent 100%
+  );
+  box-shadow: none;
+  opacity: 0.92;
+}
+
+html [data-ui-version='industrial-v2'] .header-overlay {
+  background: linear-gradient(180deg, rgba(5, 22, 43, 0.16), rgba(2, 10, 21, 0.18));
+}
+
+html [data-ui-version='industrial-v2'] .tech-title,
+html [data-ui-version='industrial-v2'] .dashboard-title {
+  margin: 0;
+  color: var(--refresh-ink);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  line-height: 1.15;
+  /* text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.78),
+    0 0 12px rgba(41, 204, 255, 0.24); */
+}
+
+/* Shared surfaces establish geometry only. Business hierarchy is selected
+   explicitly with data-surface so a KPI, chart and alert are not flattened
+   into the same card treatment. */
+html
+  [data-ui-version='industrial-v2']
+  :is(
+    .tech-card,
+    .section-card,
+    .info-card,
+    .kpi-card,
+    .chart-card,
+    .dashboard-section,
+    .dashboard-panel,
+    .dashboard-kpi-strip,
+    .dashboard-table-wrap,
+    .filter-bar,
+    .query-panel
+  ) {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--refresh-line);
+  border-radius: var(--refresh-radius);
+  background: var(--refresh-surface-raised);
+  box-shadow: inset 0 1px 0 rgba(135, 224, 255, 0.08);
+  transition:
+    border-color var(--refresh-transition),
+    background-color var(--refresh-transition),
+    box-shadow var(--refresh-transition);
+}
+
+html [data-ui-version='industrial-v2'] :is(.is-interactive, button:not(.feeder-detail-pagination-button), a):hover {
+  border-color: var(--refresh-line-strong);
+  box-shadow: inset 0 1px 0 rgba(135, 224, 255, 0.14);
+}
+
+html
+  [data-ui-version='industrial-v2']
+  :is(.status-kpi__item, .status-kpi__item:hover, .status-kpi__item:focus, .status-kpi__item:focus-visible, .status-kpi__item:active) {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  transform: none;
+}
+
+html [data-ui-version='industrial-v2'] :is(.filter-bar, .query-panel) {
+  background: var(--refresh-surface);
+}
+
+html [data-ui-version='industrial-v2'] :is([data-surface='overview'], .surface-overview) {
+  border-color: color-mix(in srgb, var(--refresh-blue) 54%, var(--refresh-line));
+  background: color-mix(in srgb, var(--refresh-blue) 8%, var(--refresh-surface-raised));
+}
+
+html [data-ui-version='industrial-v2'] :is([data-surface='analysis'], .surface-analysis) {
+  border-color: var(--refresh-line);
+  background: var(--refresh-surface-raised);
+}
+
+html [data-ui-version='industrial-v2'] :is([data-surface='critical'], .surface-critical) {
+  border-color: color-mix(in srgb, var(--refresh-danger) 48%, var(--refresh-line));
+  background: color-mix(in srgb, var(--refresh-danger) 6%, var(--refresh-surface));
+}
+
+html [data-ui-version='industrial-v2'] :is([data-surface='table'], .surface-table) {
+  border-color: color-mix(in srgb, var(--refresh-line) 80%, transparent);
+  background: var(--refresh-surface);
+  box-shadow: none;
+}
+
+/* Titles use a compact semantic marker instead of decorative framing. */
+html [data-ui-version='industrial-v2']:not(.smt-theme-dashboard) :is(.section-title, .panel-title) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--refresh-ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  line-height: 1.35;
+}
+
+html [data-ui-version='industrial-v2'] :is(.section-title, .panel-title)::before {
+  width: 3px;
+  height: 16px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--ui-title-marker, #2edbff), #1388e5);
+  box-shadow: 0 0 9px rgba(46, 219, 255, 0.42);
+  content: '';
+}
+
+html
+  [data-ui-version='industrial-v2'][data-dashboard-visual='operations-v2']
+  :is(.section-title, .panel-title)::before {
+  display: none;
+}
+
+/* Legacy dashboard controls keep their class names and gain the same states.
+ *
+ * ⚠️ `.filter-bar button` 必须留在 `:is()` **外面**。
+ * lightningcss 只在 `:is()` 的**所有**参数都是复合选择器时才生成
+ * `:-webkit-any()` 前置回退；参数里含后代组合器（`.filter-bar button` 中间那个空格）
+ * 会让它放弃生成回退 —— 那样 chrome70 上整条规则被丢弃。
+ * 实测：dist 里 58 条 `:-webkit-any(` 对 61 处 `:is(`，缺的正是这 3 条。
+ */
+html [data-ui-version='industrial-v2'] .filter-bar button,
+html [data-ui-version='industrial-v2'] :is(.line-btn, .action-btn, .query-btn, .tech-btn) {
+  min-height: 30px;
+  border: 1px solid var(--refresh-line);
+  border-radius: var(--refresh-control-radius);
+  color: var(--refresh-copy);
+  background: rgba(5, 22, 43, 0.9);
+  transition:
+    border-color var(--refresh-transition),
+    background-color var(--refresh-transition),
+    color var(--refresh-transition),
+    transform var(--refresh-transition);
+}
+
+html [data-ui-version='industrial-v2'] .filter-bar button,
+html [data-ui-version='industrial-v2'] :is(.line-btn, .action-btn, .query-btn, .tech-btn):hover {
+  border-color: var(--refresh-line-strong);
+  color: var(--refresh-ink);
+  background: rgba(24, 94, 145, 0.36);
+}
+
+html [data-ui-version='industrial-v2'] .filter-bar button,
+html [data-ui-version='industrial-v2'] :is(.line-btn, .action-btn, .query-btn, .tech-btn):active {
+  transform: translateY(1px);
+}
+
+html [data-ui-version='industrial-v2'] :is(.tech-input, .tech-select, input:not(.feeder-detail-pagination-input), select, textarea) {
+  border-color: var(--refresh-line);
+  border-radius: var(--refresh-control-radius);
+  color: var(--refresh-ink);
+  background: rgba(7, 21, 34, 0.72);
+}
+
+html [data-ui-version='industrial-v2'] :is(.tech-input, .tech-select, input:not(.feeder-detail-pagination-input), select, textarea):focus {
+  border-color: var(--refresh-cyan);
+  background: rgba(11, 29, 49, 0.9);
+}
+
+html [data-ui-version='industrial-v2'] .feeder-detail-pagination :is(button, input) {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 5px;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--refresh-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+html [data-ui-version='industrial-v2'] .feeder-detail-pagination input {
+  width: 2.4em;
+  padding-inline: 2px;
+  cursor: text;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--refresh-copy);
+}
+
+html
+  [data-ui-version='industrial-v2']
+  .feeder-detail-pagination
+  :is(button, input):is(:hover, :focus, :focus-visible, :active) {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  transform: none !important;
+  /*
+   * 这里刻意**不再**清掉 outline。
+   * 原规则用 `outline: none !important` 把 :focus-visible 一并禁掉了，
+   * 而它的特异度 (0,4,3) 高于全局焦点环 (0,1,1)，
+   * 导致分页的 首页/上一页/下一页/末页 与页码输入框在键盘聚焦时
+   * **没有任何可见反馈** —— 控件才约 20px 高，是分页里最需要焦点提示的地方。
+   * 允许 outline 保留后，全局焦点环即可覆盖这组控件。
+   */
+}
+
+html [data-ui-version='industrial-v2'] .feeder-detail-pagination button:hover:not(:disabled) {
+  color: var(--refresh-copy);
+}
+
+html [data-ui-version='industrial-v2'] .feeder-detail-pagination input:focus {
+  color: var(--refresh-ink);
+}
+
+html [data-ui-version='industrial-v2'] .feeder-detail-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+html
+  [data-ui-version='industrial-v2']
+  .feeder-detail-pagination
+  :is(.feeder-detail-pagination-separator, .feeder-detail-pagination-total) {
+  padding: 0 1px;
+  color: var(--refresh-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* KPI strip: one quiet rail, with the value doing the visual work. */
+html [data-ui-version='industrial-v2'] .dashboard-kpi-strip {
+  gap: 1px;
+  border-color: var(--refresh-line);
+  background: rgba(21, 139, 218, 0.42);
+  box-shadow: inset 0 1px 0 rgba(135, 224, 255, 0.12);
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-kpi {
+  min-width: 0;
+  min-height: 70px;
+  padding: 10px 14px;
+  background: rgba(5, 22, 43, 0.96);
+  box-shadow: inset 0 1px 0 rgba(135, 224, 255, 0.06);
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-kpi__label {
+  overflow: hidden;
+  color: var(--ui-kpi-label, #b9d3e7);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-kpi__value {
+  color: var(--ui-kpi-value, #f2fbff);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-shadow: none;
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-kpi__value small {
+  color: var(--ui-kpi-unit, #8fb8d5);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+html [data-ui-version='industrial-v2'] :is(.dashboard-kpi__value.is-success, .status-success, .is-success) {
+  color: var(--refresh-success);
+  text-shadow: none;
+}
+
+html [data-ui-version='industrial-v2'] :is(.dashboard-kpi__value.is-warning, .status-warning, .is-warning) {
+  color: var(--refresh-warning);
+  text-shadow: none;
+}
+
+html [data-ui-version='industrial-v2'] :is(.dashboard-kpi__value.is-danger, .status-danger, .is-danger) {
+  color: var(--refresh-danger);
+  text-shadow: none;
+}
+
+/* Tables: persistent header, restrained row separators, readable density. */
+html [data-ui-version='industrial-v2'] :is(.dashboard-table, .tech-table, table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--refresh-copy);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+html [data-ui-version='industrial-v2'] :is(.dashboard-table, .tech-table) :is(th, td),
+/*
+ * ⚠️ 排除两张**自带行高契约**的表格：
+ *   · `.summary-table`   —— 行高由脚本按左侧栏高反解（`--summary-row-height`，实测 79.7px）；
+ *   · `.reference-table` —— 行高用 `--reference-table-row-height`（56px）。
+ * 两者的行高都**大于**本主题规则的 30px，若不被排除，就会出现「表格被压成 30px、
+ * 下方大片留白」的现象（HMI-在制工单看板 的两张汇总表就是此症状）。
+ *
+ * 🔴 为什么必须在这里排除、而不能只靠组件 scoped 规则更特异：
+ *   lightningcss 为兼容 Chrome 70 会把 `:is()` 降级成 `:-webkit-any()`（见本文件上文说明），
+ *   而 `:-webkit-any()` 会被计为**一个额外的类级特异性**，于是本规则的特异性从
+ *   `:is()` 的 (0,1,3) 变成 `:-webkit-any()` 的 (0,2,3)，**反过来压过**组件 scoped 的
+ *   `.summary-table td[data-v-x]` = (0,2,1)。实测：同一份代码 dev（:is()）行高 79.7px 正常、
+ *   压缩构建（:-webkit-any()）行高 30px 异常 —— 是「仅用户环境复现」的典型坑。
+ *   用子串排除后，本规则与降级产物无关，两个环境行为一致。
+ */
+html [data-ui-version='industrial-v2'] table:not(.summary-table):not(.reference-table):not(.material-deduction-table) :is(th, td) {
+  height: 30px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--refresh-divider);
+  white-space: nowrap;
+}
+
+html [data-ui-version='industrial-v2'] :is(.dashboard-table, .tech-table) th,
+html [data-ui-version='industrial-v2'] table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--refresh-copy);
+  background: rgba(6, 30, 57, 0.98);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+html [data-ui-version='industrial-v2'] :is(.dashboard-table, .tech-table) td,
+html [data-ui-version='industrial-v2'] table td {
+  color: var(--refresh-ink);
+}
+
+html [data-ui-version='industrial-v2'] :is(.dashboard-table, .tech-table) tbody tr:last-child td,
+html [data-ui-version='industrial-v2'] table tbody tr:last-child td {
+  border-bottom-color: transparent;
+}
+
+html [data-ui-version='industrial-v2'] :is(.dashboard-table, .tech-table) tbody tr:hover td,
+html [data-ui-version='industrial-v2'] table tbody tr:hover td {
+  background: rgba(85, 225, 233, 0.055);
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-table.compact :is(th, td) {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+/* Content states are explicit and quiet; loading does not obscure the layout. */
+html [data-ui-version='industrial-v2'] .dashboard-state {
+  display: grid;
+  min-width: 0;
+  min-height: 72px;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 16px;
+  border: 1px dashed var(--refresh-line);
+  border-radius: var(--refresh-control-radius);
+  color: var(--refresh-copy);
+  text-align: center;
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-state__icon {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--refresh-cyan);
+  font-size: 14px;
+  line-height: 1;
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-state__label {
+  color: var(--refresh-ink);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-state__message {
+  max-width: 42em;
+  color: var(--refresh-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-state.is-loading .dashboard-state__icon {
+  animation: industrial-v2-state-pulse 1.1s ease-in-out infinite;
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-state.is-empty .dashboard-state__icon {
+  color: var(--refresh-muted);
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-state.is-error {
+  border-color: color-mix(in srgb, var(--refresh-danger) 55%, var(--refresh-line));
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-state.is-error :is(.dashboard-state__icon, .dashboard-state__label) {
+  color: var(--refresh-danger);
+}
+
+html [data-ui-version='industrial-v2'] .dashboard-skeleton {
+  display: block;
+  border-radius: var(--refresh-control-radius);
+  background: linear-gradient(
+    90deg,
+    rgba(176, 196, 216, 0.1) 25%,
+    rgba(85, 197, 232, 0.22) 50%,
+    rgba(176, 196, 216, 0.1) 75%
+  );
+  background-size: 200% 100%;
+  animation: industrial-v2-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+html
+  [data-ui-version='industrial-v2']
+  :is(.dashboard-section, .dashboard-kpi-strip, .dashboard-table-wrap, .tech-scroll, .tech-table) {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(85, 225, 233, 0.38) transparent;
+}
+
+html
+  [data-ui-version='industrial-v2']
+  :is(.dashboard-section, .dashboard-kpi-strip, .dashboard-table-wrap, .tech-scroll, .tech-table)::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html
+  [data-ui-version='industrial-v2']
+  :is(
+    .dashboard-section,
+    .dashboard-kpi-strip,
+    .dashboard-table-wrap,
+    .tech-scroll,
+    .tech-table
+  )::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html
+  [data-ui-version='industrial-v2']
+  :is(
+    .dashboard-section,
+    .dashboard-kpi-strip,
+    .dashboard-table-wrap,
+    .tech-scroll,
+    .tech-table
+  )::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(85, 225, 233, 0.34);
+}
+
+html
+  [data-ui-version='industrial-v2']
+  :is(
+    .dashboard-section,
+    .dashboard-kpi-strip,
+    .dashboard-table-wrap,
+    .tech-scroll,
+    .tech-table
+  )::-webkit-scrollbar-thumb:hover {
+  background: rgba(85, 225, 233, 0.54);
+}
+
+/*
+ * 全局焦点环。
+ *
+ * 此前这条规则挂在 `html [data-ui-version='industrial-v2']` 之下，
+ * 而 Portal、Login、Forbidden、以及 SMT 产线看板（src/features/smt-production/*）
+ * 的根元素**都没有** data-ui-version（全项目仅部分看板设置）。
+ * 结果是：在 Portal —— 操作员最主要的高频交互界面 —— 上，
+ * 键盘焦点**完全没有可见提示**；筛选面板按钮、看板卡片、退出按钮、
+ * 分页控件等一并受影响。
+ *
+ * 焦点可见性是可达性底线，不应取决于某个看板是否 opt-in 了某套主题。
+ * 这里改为全局生效；配色回退链保证在未定义 v2 令牌的页面同样可见。
+ *
+ * ── 焦点环：用 `:focus` + `:focus:not(:focus-visible)` 配对，而不是裸写 `:focus-visible` ──
+ *
+ * 裸写 `:focus-visible` 需要 Chrome 86，且**构建工具无法降级它**（选择器没有等价替代）。
+ * 在 chrome70（现场那台 QQ 浏览器 QB10）上，未知伪类会让**整条规则被丢弃** ——
+ * 于是上面精心修的「键盘焦点完全没有可见提示」会**原样复发**，而且只在最旧的设备上复发。
+ *
+ * 配对写法的降级方向是**安全的**：
+ *   · 现代内核：`:focus` 上环 → 鼠标点击命中 `:focus:not(:focus-visible)` 把环收回，
+ *     键盘导航仍显示环 —— 与直接用 `:focus-visible` 的效果完全一致。
+ *   · chrome70：第二条里的 `:focus-visible` 是未知伪类，整条选择器非法被丢弃 →
+ *     保留第一条 `:focus` 的环。鼠标点击也会显示环，略吵，但**绝不会丢失焦点提示**。
+ *
+ * 组件里其余的 `:focus-visible` 保持原样即可：它们在现代内核上是增强，
+ * 在 chrome70 上被丢弃后由这里的 `:focus` 兜住。
+ */
+:focus {
+  outline: 2px solid var(--ui-focus-ring, var(--refresh-cyan, #00d8f3));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(44, 205, 255, 0.12);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+@keyframes industrial-v2-state-pulse {
+  50% {
+    opacity: 0.38;
+  }
+}
+
+@keyframes industrial-v2-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Scrollable detail tables snap to full row boundaries (JS sets viewport height). */
+:is(
+  .table-wrap,
+  .table-wrapper,
+  .dashboard-table-wrap,
+  .detail-table-wrap,
+  .detail-orders-table-wrap,
+  .timely-rate-table-wrap,
+  .summary-table-wrap,
+  .detail-table-scroll,
+  .usage-table-body,
+  .feeder-detail-table-shell,
+  .table-shell:not(.line-summary-shell),
+  .table-container,
+  .sub-section,
+  .periodic-plan-overview
+) {
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  scroll-padding-top: var(--detail-table-scroll-padding-top, 0px);
+}
+
+:is(
+  .table-wrap,
+  .table-wrapper,
+  .dashboard-table-wrap,
+  .detail-table-wrap,
+  .detail-orders-table-wrap,
+  .timely-rate-table-wrap,
+  .summary-table-wrap,
+  .detail-table-scroll,
+  .usage-table-body,
+  .feeder-detail-table-shell,
+  .table-shell:not(.line-summary-shell),
+  .table-container,
+  .sub-section,
+  .periodic-plan-overview
+)
+  tbody tr:not(.empty-row, .detail-table-pad-row, .table-empty-row, .summary-empty-row) {
+  scroll-snap-align: start;
+}
+
+.table-container--carousel {
+  scroll-snap-type: none;
+}
+
+html [data-dashboard-kind='motherboard-repair'] .tech-table--sticky-head {
+  --repair-table-row-height: var(--dash-table-row-h, 36px);
+  --repair-table-head-row-height: var(--repair-table-row-height);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--dash-font-table, 18px);
+}
+
+html [data-dashboard-kind='motherboard-repair'] .tech-table--sticky-head :is(th, td) {
+  height: var(--repair-table-row-height) !important;
+  min-height: var(--repair-table-row-height) !important;
+  max-height: var(--repair-table-row-height) !important;
+  box-sizing: border-box !important;
+  padding: 0 8px !important;
+  line-height: 1.2 !important;
+  vertical-align: middle !important;
+  white-space: nowrap;
+  font-weight: 400 !important;
+}
+
+html [data-dashboard-kind='motherboard-repair'] .tech-table--sticky-head thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 3 !important;
+  height: var(--repair-table-head-row-height) !important;
+  min-height: var(--repair-table-head-row-height) !important;
+  max-height: var(--repair-table-head-row-height) !important;
+  background: var(--repair-table-header-bg, rgb(2, 13, 30)) !important;
+  color: #fff;
+  box-shadow: 0 1px 0 rgba(18, 92, 141, 0.36);
+  font-size: var(--dash-font-table, 18px) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em;
+}
+
+html [data-dashboard-kind='motherboard-repair'] .tech-table--sticky-head tbody td {
+  font-size: var(--dash-font-table, 18px) !important;
+  color: var(--refresh-ink);
+}
+
+html [data-dashboard-kind='motherboard-repair'] .tech-table--sticky-head tbody tr:first-child td {
+  position: sticky !important;
+  top: var(--repair-table-head-row-height) !important;
+  z-index: 2 !important;
+  background: var(--repair-table-summary-bg, rgb(5, 31, 63)) !important;
+  color: #fff;
+  font-weight: 400 !important;
+  box-shadow: 0 1px 0 rgba(18, 92, 141, 0.28);
+}
+
+html [data-dashboard-kind='motherboard-repair'] .section-card[data-surface='table'] .table-wrap {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+html [data-dashboard-kind='motherboard-repair'] .tech-table--sticky-head tbody tr:first-child:hover td {
+  background: var(--repair-table-summary-bg, rgb(8, 42, 78)) !important;
+}
+
+html [data-dashboard-kind='motherboard-repair'] .tech-table--sticky-head tbody tr:nth-child(even):not(:first-child) td {
+  background: rgba(5, 31, 63, 0.42);
+}
+
+html [data-dashboard-kind='motherboard-repair'] .tech-table--sticky-head tbody tr:not(:first-child):hover td {
+  background: rgba(0, 216, 243, 0.07) !important;
+}
+
+html [data-ui-version='industrial-v2'] .tech-table--sticky-head {
+  --detail-table-scroll-padding-top: calc(var(--repair-table-head-row-height, 30px) * 2);
+}
+
+html [data-dashboard-kind='work-order-query'] .work-order-table {
+  font-size: 19px;
+}
+
+html [data-dashboard-kind='work-order-query'] .work-order-table :is(th, td) {
+  height: auto;
+  min-height: 34px;
+  padding: 6px 8px !important;
+  line-height: 1.25 !important;
+}
+
+html [data-dashboard-kind='work-order-query'] .work-order-table th {
+  font-size: 19px !important;
+  font-weight: 600;
+}
+
+html [data-dashboard-kind='work-order-query'] .work-order-table td {
+  font-size: 19px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html [data-ui-version='industrial-v2'] *,
+  html [data-ui-version='industrial-v2'] *::before,
+  html [data-ui-version='industrial-v2'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 筛选提交/看板切换后的入场过渡：只做一次短淡入，不阻塞页面框架渲染。
+   Chrome70 原生支持 opacity 动画；不要给根节点加 transform，避免与 v-scale-screen 叠加。 */
+@keyframes dashboard-enter-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html .tech-dashboard,
+html .production-dashboard,
+html .smt-production-page {
+  animation: dashboard-enter-fade 240ms ease-out both;
+}

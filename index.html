@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 声明深色配色：阻止内核把表单控件与滚动条渲染成浅色，
+         也让 kiosk 在首帧就使用深色画布，避免大屏刷新时闪白。 -->
+    <meta name="color-scheme" content="dark" />
+    <title>realtime-dashboard</title>
+    <style>
+      /*
+       * 首屏关键样式（内联，避免等待外链 CSS 造成白屏）。
+       *
+       * 注意：HTML 内联 <style> **完全不过 lightningcss** —— `vite build` 的
+       * cssTarget 降级对它无效，所以这里必须只写 chrome70 可解析的语法
+       * （不用 inset 简写、用 top/right/bottom/left 长写；不用逻辑属性）。
+       */
+      html {
+        background-color: #050c18;
+        /* 阻止 Android/移动内核的自动字号膨胀，保持固定画布的度量稳定。 */
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        color-scheme: dark;
+      }
+
+      body {
+        margin: 0;
+        /* 与 src/styles/index.css 中 :root 的底色一致；body 默认透明时
+           画布取 html 的底色，这里显式给出可避免首帧出现白底。 */
+        background-color: #050c18;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

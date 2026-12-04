@@ -1,0 +1,820 @@
+/**
+ * 深蓝色科技感主题样式
+ *
+ * 用于贴片生产达成看板
+ */
+
+:root {
+  /* ── 统一 LOGO 规格（全仓唯一真值）───────────────────────────────
+   *
+   * 历史：
+   *   · #7（0926 用户裁定「统一全部调整」）：所有看板 LOGO 尺寸与位置统一，
+   *     以已过审的「01 贴片头_吸嘴看板」为基准（160×32），并在其基础上**放大 20%**
+   *     → 160 × 1.2 = 192px／32 × 1.2 = 38.4px。
+   *   · 2026-09-28 用户再次要求「所有看板原型的 logo 在现有基础上放大 20%，所有 logo 大小统一」：
+   *     在**现有** 192×38.4 基础上再 ×1.2 → 192 × 1.2 = **230.4px**／38.4 × 1.2 = **46.08px**。
+   *
+   * `public/brand-mark.svg` 原始尺寸 285×57 = 恰好 5:1，192/38.4 与 230.4/46.08 均为精确 5:1，
+   * 因此不变形（`object-fit: contain` 也不会有留白）；且 230.4 < 285，仍是**缩小**渲染，不会发虚。
+   *
+   * 放大后的容纳实测（mock 逐板量，`.pi/tasks/audit-brand-logo.mjs`）：最紧的表头是 68px
+   * （`tech-header`），放大后上下余量仍各剩 10.5/11.5px；全仓**无**顶穿表头、**无**与标题重叠。
+   *
+   * ⚠️ **不要再在任何看板里写死 LOGO 宽高**——这正是历史上 130×26 / 160×32 /
+   * 190×38 三种尺寸并存的成因。需要改规格时只改这两个变量。
+   * `scripts/validate-dashboard-ui.mjs` 会断言计算样式等于这里的值。
+   */
+  --brand-logo-width: 230.4px;
+  --brand-logo-height: 46.08px;
+
+  /* 通用与 HMI 线体看板工单表的表头、正文统一字重。 */
+  --line-board-table-font-weight: 500;
+
+  /* ── 中控看板排版令牌（R61 / 2026-09-28，唯一真值）─────────────────
+   *
+   * 只由两块中控看板消费：`CentralControlDashboard.vue`（通用-中控）与
+   * `PackagingProductionDashboard.vue`（中控看板-HMI）。此前两块看板各自在 `<style scoped>`
+   * 里各写一份 `--dash-font-title: 40px` / `--dash-font-header: 24px` 字面量，R61 收口到这里，
+   * 以后改规格只改这一处。
+   *
+   * 用户口径（0928 第 2 / 7 条）：「各个图或表内的字体要统一，**标题字体要加大**；
+   * 各个图名的字体大小要一样」「当前年间汇总情况、项目参数信息、各线体实时累计达成情况
+   * 这三块标题字体大小统一」→ 面板标题三块统一 26px（改前 25 / 21 / 21，见第 7 条）。
+   *
+   * ⚠️ 前缀用 `--cc-`（central control）而**不是** `--dash-font-*`：后者已被 6 个看板各自定义，
+   *   且 `src/styles/dashboard-refresh.css` 会读 `var(--dash-font-table, 18px)` —— 在 `:root`
+   *   里新增 `--dash-font-*` 会**意外改掉那些看板**（含已过审看板）。独立前缀 = 零副作用。
+   *
+   * ⚠️ 不要把这些令牌接进任何共享组件。`DashboardHeaderChrome.vue` / `TechHeader.vue` /
+   *   `BaseChart.vue` / `DashboardChartFrame.vue` / `DashboardPanelTitle.vue` 都在已过审闭包内
+   *   （`.pi/reviewed-closure-baseline-20260928.json`，144 文件，对应 01 贴片头+吸嘴 / 02 Feeder /
+   *   14 主板维修 / 15 维修工单 五块已过审看板），改它们会红灯并波及全部看板。
+   *   图内字号另见 `src/chart/chartTypography.ts`（同理为新增文件、不接共享主题）。
+   */
+  --cc-font-title: 40px;
+  --cc-font-header: 24px;
+  --cc-font-panel-title: 26px;
+  /*
+   * HMI 侧面板标题（`当前年间汇总情况` / `各线体累计实时达成情况`）。
+   *
+   * R54（0927）：用户口径「模块标题放大 2 个字号」（21 → 23）。
+   * R71（0929）：用户口径「当前年间汇总情况，各线体累计实时达成情况字体大小与**项目参数信息**字体大小一致」。
+   *
+   * 23 → **27**：HMI 的「项目参数信息」标题在**表内第一行**（`.project-table thead tr:first-child th` = 27px），
+   * 而本令牌只喂两个面板 h2 —— 于是同一屏出现 23 / 23 / 27 三块标题两个字号（用户看到的就是这个）。
+   * 取 27 而不是把表内标题降到 23，依据是**原型实测**（`central-hmi.jpg`，PIL 墨迹行高法、
+   * 已排除表格横线）：「当前年间汇总情况」墨迹 34px、「项目参数信息」墨迹 35px ——
+   * **原型里两者本来就同高**，换算设计像素 ≈ 26~27，与表内标题现值 27 一致。
+   * 所以这是「回到原型」而不是「发明新值」；通用-中控侧的三块标题本来就是 26 / 26 / 26，不受影响。
+   */
+  --cc-font-hmi-panel-title: 27px;
+  /*
+   * R67（0929 需求：通用「各图/表内字体统一，主体区域字体与最下方表格表头一致」+
+   * HMI「项目参数信息主体与表头一致、柱状图横坐标与主体一致」）：
+   * **两块中控看板的「主体内容字号」唯一真值 = 21px**。
+   *
+   * 锚点是「最下方明细表的表头」：`CentralControlDashboard.vue` 的 `.production-table th`
+   * 在 R61 已定为 21px（用户过审），本轮把三块面板的主体内容对齐到它，而不是去改它。
+   * 消费方：
+   *   · 通用：`src/chart/chartTypography.ts` 的 `CHART_TEXT_FONT_SIZE`（图内全部文字）、
+   *     项目参数表 `th/td`（17 → 21）；
+   *   · HMI：项目参数表列头（22 → 21，正文本来就是 21）、三张图的 x 轴标签
+   *     （线体图 15 → 21、汇总图 18 → 21）。
+   *
+   * ⚠️ HMI 侧的**纵轴刻度 14px 刻意不动**：那是 R52 用户过审值（「轴箭头大小与纵轴刻度字号等高」），
+   *   本条需求只提「横坐标」；把纵轴一起放大属于另一次改动，已记录为待裁定项。
+   */
+  --cc-font-body: 21px;
+
+  /* ── 蓝色主色系（与 SMT 贴片生产达成看板 Locked Palette 对齐） ── */
+  /* 线体看板的标准深蓝色盘，供需要与线体看板保持一致的业务看板按需继承。 */
+  --line-body-primary-bg: #0a1628;
+  --line-body-secondary-bg: #0e1e35;
+  --line-body-secondary-bg-rgb: 14, 30, 53;
+  --line-body-tertiary-bg: #132b48;
+  --line-body-card-bg: rgba(14, 30, 53, 0.82);
+  --line-body-card-bg-solid: rgba(14, 30, 53, 0.92);
+  --line-body-border-color: rgba(30, 58, 85, 0.76);
+  --line-body-border-hover: rgba(24, 144, 255, 0.5);
+  --line-body-text-primary: #eaf4ff;
+  --line-body-text-secondary: #b0c4d8;
+  --line-body-text-muted: #7b8ea3;
+  --line-body-accent-blue: #40a9ff;
+  --line-body-accent-cyan: #04c4e7;
+  --line-body-accent-green: #16a34a;
+  --line-body-accent-orange: #f59e0b;
+  --line-body-accent-red: #dc2626;
+  /* ── -rgb 分量伴生变量 ──────────────────────────────────────
+     供 `rgba(var(--x-rgb), a)` 组合色使用：chrome70 不支持 color-mix()，
+     而分量写法在所有目标内核上都可用，且是**精确**的（非近似回退）。 */
+  --line-body-text-secondary-rgb: 176, 196, 216;
+  --line-body-text-muted-rgb: 123, 142, 163;
+  --line-body-accent-blue-rgb: 64, 169, 255;
+  --line-body-accent-cyan-rgb: 4, 196, 231;
+  --line-body-accent-green-rgb: 22, 163, 74;
+  --line-body-accent-orange-rgb: 245, 158, 11;
+  --line-body-accent-red-rgb: 220, 38, 38;
+  --primary-bg: #0a1628;
+  --secondary-bg: #0e1e35;
+  --secondary-bg-rgb: 14, 30, 53;
+  --tertiary-bg: #132b48;
+  /* --dashboard-card-bg: rgb(29 61 104 / 50%); */
+  /* --dashboard-card-bg: #131d3f; */
+  --dashboard-card-bg: transparent;
+  --card-bg: rgba(14, 30, 53, 0.82);
+  --card-bg-solid: rgba(14, 30, 53, 0.92);
+  --border-color: rgba(30, 58, 85, 0.76);
+  --border-hover: rgba(24, 144, 255, 0.5);
+  --text-primary: #eaf4ff;
+  /* 供 Chrome 70 回退使用：rgba(var(--text-primary-rgb), a) 与
+     color-mix(in srgb, var(--text-primary) a%, transparent) 定义上等色。 */
+  --text-primary-rgb: 234, 244, 255;
+  --text-secondary: #b0c4d8;
+  --text-muted: #7b8ea3;
+  --accent-blue: #40a9ff;
+  --accent-cyan: #04c4e7;
+  --accent-green: #16a34a;
+  --accent-orange: #f59e0b;
+  --accent-red: #dc2626;
+  /* -rgb 分量伴生变量，见上方 `--line-body-*-rgb` 处的说明 */
+  --text-secondary-rgb: 176, 196, 216;
+  --text-muted-rgb: 123, 142, 163;
+  --accent-blue-rgb: 64, 169, 255;
+  --accent-cyan-rgb: 4, 196, 231;
+  --accent-green-rgb: 22, 163, 74;
+  --accent-orange-rgb: 245, 158, 11;
+  --accent-red-rgb: 220, 38, 38;
+  --gradient-blue: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);
+  --gradient-cyan: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);
+  --shadow-glow: 0 0 20px rgba(24, 144, 255, 0.3);
+  --shadow-card: inset 0 1px 0 rgba(176, 196, 216, 0.08), 0 4px 8px rgba(0, 0, 0, 0.18);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(176, 196, 216, 0.1), 0 4px 8px rgba(0, 0, 0, 0.22), 0 0 8px rgba(4, 196, 231, 0.08);
+  --header-bg-color: transparent;
+  --header-border-color: rgba(24, 144, 255, 0.35);
+  --header-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-group: 12px;
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --ui-state-info: var(--accent-cyan);
+  --ui-state-success: var(--accent-green);
+  --ui-state-warning: var(--accent-orange);
+  --ui-state-danger: var(--accent-red);
+  --ui-skeleton-base: rgba(176, 196, 216, 0.12);
+  --ui-skeleton-highlight: rgba(64, 169, 255, 0.22);
+  --ui-focus-ring: rgba(4, 196, 231, 0.45);
+}
+
+.tech-dashboard {
+  width: 100%;
+  height: 100%;
+  background-color: var(--primary-bg);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(24, 144, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(64, 169, 255, 0.08) 0%, transparent 50%),
+    linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 50%, var(--tertiary-bg) 100%);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: var(--text-primary);
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  overflow: hidden;
+}
+
+.dashboard-bg {
+  background-color: var(--primary-bg);
+  background-image:
+    url('/dashboard-bg.png'), radial-gradient(circle at 20% 30%, rgba(24, 144, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(64, 169, 255, 0.08) 0%, transparent 50%);
+  background-size: cover, cover, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.dashboard-bg-solid {
+  background-color: var(--primary-bg);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(24, 144, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(64, 169, 255, 0.08) 0%, transparent 50%),
+    linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 50%, var(--tertiary-bg) 100%);
+  background-size: cover, cover, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.tech-card {
+  background: var(--dashboard-card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.dashboard-section,
+.dashboard-kpi-strip,
+.dashboard-table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-cyan-rgb), 0.35) transparent;
+}
+
+.section-title {
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.section-title::before {
+  background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue));
+}
+
+.dashboard-state {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 12px 16px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.dashboard-state__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 2px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--ui-state-info);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.dashboard-state__label {
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.dashboard-state__message {
+  max-width: 42em;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dashboard-state.is-loading .dashboard-state__icon {
+  animation: dashboard-state-spin 1.1s linear infinite;
+  color: var(--ui-state-info);
+}
+
+.dashboard-state.is-empty .dashboard-state__icon {
+  color: var(--text-muted);
+}
+
+.dashboard-state.is-error .dashboard-state__icon {
+  color: var(--ui-state-danger);
+}
+
+.dashboard-state.is-error .dashboard-state__label {
+  color: var(--ui-state-danger);
+}
+
+@keyframes dashboard-state-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dashboard-skeleton {
+  display: block;
+  border-radius: var(--radius-control);
+  background: linear-gradient(
+    90deg,
+    var(--ui-skeleton-base) 25%,
+    var(--ui-skeleton-highlight) 50%,
+    var(--ui-skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: dashboard-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes dashboard-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.dashboard-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* `:is()` 而非 `:where()`：前者会被 lightningcss 补上 `:-webkit-any()` 回退
+   （chrome70 可用），后者完全没有回退，旧内核上整条规则被丢弃。 */
+.dashboard-table :is(button, input, select, textarea, a):focus-visible,
+.tech-btn:focus-visible,
+.tech-input:focus-visible,
+.tech-select:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.tech-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.tech-card.interactive {
+  cursor: pointer;
+}
+
+.tech-title {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--text-primary);
+  letter-spacing: 4px;
+}
+
+.tech-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+}
+
+.tech-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--accent-cyan);
+  text-shadow: 0 0 15px rgba(24, 144, 255, 0.6);
+}
+
+.tech-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.tech-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tech-badge-success {
+  background: rgba(22, 163, 74, 0.15);
+  color: var(--accent-green);
+  border: 1px solid var(--accent-green);
+}
+
+.tech-badge-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--accent-orange);
+  border: 1px solid var(--accent-orange);
+}
+
+.tech-badge-danger {
+  background: rgba(220, 38, 38, 0.15);
+  color: var(--accent-red);
+  border: 1px solid var(--accent-red);
+}
+
+.tech-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tech-table th {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-cyan) 22%, var(--primary-bg)) 0%,
+    color-mix(in srgb, var(--accent-blue) 18%, var(--primary-bg)) 100%
+  );
+  color: #a8d4ff;
+  font-weight: 600;
+  padding: 12px 10px;
+  border-bottom: 2px solid rgba(var(--accent-cyan-rgb), 0.55);
+  text-align: center;
+  font-size: 13px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.tech-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid rgba(var(--accent-cyan-rgb), 0.18);
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.text-success,
+.status-normal,
+.status-approved {
+  color: var(--accent-green) !important;
+}
+
+.text-warning,
+.status-warning,
+.status-pending,
+.status-inspecting,
+.status-reviewing {
+  color: var(--accent-orange) !important;
+}
+
+.text-danger,
+.status-error,
+.status-overdue {
+  color: var(--accent-red) !important;
+}
+
+.status-badge,
+.tech-badge {
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tech-table tr {
+  transition: background 0.2s ease;
+}
+
+.tech-table tbody tr:hover {
+  background: rgba(var(--accent-cyan-rgb), 0.12);
+}
+
+.tech-table tbody tr:hover td {
+  background: rgba(var(--accent-cyan-rgb), 0.12);
+}
+
+.tech-btn {
+  padding: 8px 16px;
+  background: rgba(24, 144, 255, 0.15);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.tech-btn:hover {
+  background: rgba(24, 144, 255, 0.3);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 15px rgba(24, 144, 255, 0.3);
+}
+
+.tech-btn:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.3);
+}
+
+.tech-btn:active {
+  transform: translateY(1px);
+}
+
+.tech-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tech-input {
+  padding: 8px 12px;
+  background: rgba(10, 22, 40, 0.5);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 13px;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.tech-input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  background: rgba(14, 30, 53, 0.6);
+  box-shadow: 0 0 10px rgba(24, 144, 255, 0.25);
+}
+
+.tech-select {
+  padding: 8px 12px;
+  background: rgba(10, 22, 40, 0.5);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.tech-select:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(24, 144, 255, 0.25);
+}
+
+.tech-select option {
+  background: var(--primary-bg);
+  color: var(--text-primary);
+}
+
+.tech-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tech-scroll::-webkit-scrollbar-track {
+  background: rgba(10, 22, 40, 0.3);
+  border-radius: 3px;
+}
+
+.tech-scroll::-webkit-scrollbar-thumb {
+  background: rgba(24, 144, 255, 0.3);
+  border-radius: 3px;
+}
+
+.tech-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 144, 255, 0.5);
+}
+
+/* 全局表格滚动条样式（与 tech-scroll 保持一致） */
+.tech-table::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tech-table::-webkit-scrollbar-track {
+  background: rgba(10, 22, 40, 0.4);
+  border-radius: 3px;
+}
+
+.tech-table::-webkit-scrollbar-thumb {
+  background: rgba(24, 144, 255, 0.25);
+  border-radius: 3px;
+}
+
+.tech-table::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 144, 255, 0.4);
+}
+
+/* ============ 全局统一滚动条（主题自适应） ============ */
+/* 应用于所有滚动容器，确保贴片生产达成看板（深蓝主题）滚动条外观一致。
+   颜色取自当前作用域的 CSS 变量，主题切换时自动跟随。 */
+.tech-scroll,
+.tech-table,
+.table-wrapper,
+.panel-content,
+.portal-sidebar,
+.portal-dashboard-container,
+.tech-dashboard {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-cyan-rgb), 0.35) transparent;
+}
+.tech-scroll::-webkit-scrollbar,
+.tech-table::-webkit-scrollbar,
+.table-wrapper::-webkit-scrollbar,
+.panel-content::-webkit-scrollbar,
+.portal-sidebar::-webkit-scrollbar,
+.portal-dashboard-container::-webkit-scrollbar,
+.tech-dashboard::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.tech-scroll::-webkit-scrollbar-track,
+.tech-table::-webkit-scrollbar-track,
+.table-wrapper::-webkit-scrollbar-track,
+.panel-content::-webkit-scrollbar-track,
+.portal-sidebar::-webkit-scrollbar-track,
+.portal-dashboard-container::-webkit-scrollbar-track,
+.tech-dashboard::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--primary-bg) 60%, transparent);
+  border-radius: 3px;
+}
+.tech-scroll::-webkit-scrollbar-thumb,
+.tech-table::-webkit-scrollbar-thumb,
+.table-wrapper::-webkit-scrollbar-thumb,
+.panel-content::-webkit-scrollbar-thumb,
+.portal-sidebar::-webkit-scrollbar-thumb,
+.portal-dashboard-container::-webkit-scrollbar-thumb,
+.tech-dashboard::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-cyan-rgb), 0.35);
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+.tech-scroll::-webkit-scrollbar-thumb:hover,
+.tech-table::-webkit-scrollbar-thumb:hover,
+.table-wrapper::-webkit-scrollbar-thumb:hover,
+.panel-content::-webkit-scrollbar-thumb:hover,
+.portal-sidebar::-webkit-scrollbar-thumb:hover,
+.portal-dashboard-container::-webkit-scrollbar-thumb:hover,
+.tech-dashboard::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-cyan-rgb), 0.55);
+}
+.tech-scroll::-webkit-scrollbar-corner,
+.tech-table::-webkit-scrollbar-corner,
+.table-wrapper::-webkit-scrollbar-corner,
+.panel-content::-webkit-scrollbar-corner,
+.portal-sidebar::-webkit-scrollbar-corner,
+.portal-dashboard-container::-webkit-scrollbar-corner,
+.tech-dashboard::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.tech-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+  margin: 16px 0;
+}
+
+.tech-glow-text {
+  text-shadow: 0 0 15px currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-card,
+  .tech-btn,
+  .tech-input,
+  .tech-select,
+  .tech-table tr {
+    transition: none;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.tech-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tech-slide-in {
+  animation: slideIn 0.5s ease-out;
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(24, 144, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(24, 144, 255, 0.6);
+  }
+}
+
+.tech-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Industrial v2 is the only shared visual entry for migrated business dashboards.
+   The declarations are tokens only; component and canvas styling lives in
+   dashboard-refresh.css so the existing default theme remains compatible with
+   the SMT achievement dashboard.
+
+   industrial-v3 一并列在这里的原因：
+   KeyPersonnelAttendanceDashboard 的根元素写的是 data-ui-version="industrial-v3"，
+   但项目里**只有 industrial-v2 的定义**，于是该看板自身 scoped CSS 中
+   二十余处 var(--ui-surface-1) / var(--ui-divider) / var(--ui-card-border) 等
+   全部无效 —— 这类引用在计算值阶段即失效，属性回落到初始值：
+   `border: 1px solid var(--ui-divider)` 直接变成没有边框，
+   `background: var(--ui-surface-1)` 变成 transparent，面板只剩浮在背景上的文字。
+
+   这里只补**令牌**（本块本就只有令牌，不含表现层），不套用 dashboard-refresh.css
+   的 v2 表现层 —— 该看板是刻意用 clamp() 做流式布局的，
+   与固定 2560×1440 画布的其他看板不同。 */
+[data-ui-version='industrial-v2'],
+[data-ui-version='industrial-v3'] {
+  /* 业务看板统一继承线体看板的实装色盘；线体自身不使用此 opt-in。 */
+  --primary-bg: #020913;
+  --secondary-bg: #03142b;
+  --secondary-bg-rgb: 3, 20, 43;
+  --tertiary-bg: #020d1e;
+  --card-bg: rgba(5, 31, 63, 0.9);
+  --card-bg-solid: rgba(2, 13, 30, 0.96);
+  --border-color: #06679f;
+  --border-hover: #087df0;
+  --text-primary: #eef7ff;
+  /* 同上：v2/v3 作用域的伴随 token（值必须与上一行同色） */
+  --text-primary-rgb: 238, 247, 255;
+  --text-secondary: #c7d6e4;
+  --text-muted: #7798b5;
+  --accent-blue: #087df0;
+  --accent-cyan: #00d8f3;
+  --accent-green: #44e271;
+  --accent-orange: #ffb21a;
+  --accent-red: #ff4236;
+  /* ⚠️ -rgb 伴生变量必须在**每个**定义块里同步给，否则主题下的叠加色
+     会悄悄用回基础色盘 —— 而且只在切到该主题时才显现。
+     值即上方各色值的十进制分量。 */
+  --text-secondary-rgb: 199, 214, 228;
+  --text-muted-rgb: 119, 152, 181;
+  --accent-blue-rgb: 8, 125, 240;
+  --accent-cyan-rgb: 0, 216, 243;
+  --accent-green-rgb: 68, 226, 113;
+  --accent-orange-rgb: 255, 178, 26;
+  --accent-red-rgb: 255, 66, 54;
+  --gradient-blue: linear-gradient(90deg, #087df0, #04d9ff);
+  --gradient-cyan: linear-gradient(90deg, #087df0, #04d9ff);
+  --shadow-glow: 0 0 20px rgba(0, 216, 243, 0.18);
+  --shadow-card: inset 0 0 24px rgba(0, 110, 196, 0.09);
+  --shadow-card-hover: inset 0 0 24px rgba(0, 216, 243, 0.12);
+  --ui-canvas-width: 1652px;
+  --ui-canvas-height: 840px;
+  /* 直接复用线体看板实装色值，不再使用近似的灰蓝层级。 */
+  --ui-surface-0: #020913;
+  --ui-surface-1: rgba(3, 20, 43, 0.9);
+  --ui-surface-2: linear-gradient(145deg, rgba(5, 31, 63, 0.9), rgba(2, 13, 30, 0.96));
+  --ui-card-surface: rgba(2, 16, 36, 0.52);
+  --ui-card-border: #06679f;
+  --ui-card-border-hover: #087df0;
+  --ui-divider: rgba(18, 92, 141, 0.6);
+  --ui-state-surface: #061b32;
+  --ui-focus-ring: #00d8f3;
+  --ui-kpi-label: #c8d7e7;
+  --ui-kpi-value: #f5f9ff;
+  --ui-kpi-unit: #7798b5;
+  --ui-title-marker: #00d8f3;
+  --ui-panel-shadow:
+    inset 0 0 24px rgba(0, 110, 196, 0.09);
+  --ui-header-height: 70px;
+  --ui-panel-radius: 8px;
+  --ui-control-radius: 4px;
+  --ui-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-pulse,
+  .tech-slide-in,
+  .tech-glow {
+    animation: none !important;
+  }
+
+  .dashboard-state.is-loading .dashboard-state__icon,
+  .dashboard-skeleton {
+    animation: none !important;
+  }
+
+  [data-ui-version='industrial-v2'] .tech-card,
+  [data-ui-version='industrial-v2'] .section-card,
+  [data-ui-version='industrial-v2'] .dashboard-section,
+  [data-ui-version='industrial-v2'] .dashboard-kpi-strip,
+  [data-ui-version='industrial-v2'] .dashboard-table-wrap {
+    transition: none !important;
+  }
+}
